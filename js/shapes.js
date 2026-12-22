@@ -5,18 +5,18 @@
 
   /* outside corners, clockwise on screen from the back left */
   B.SHAPES = {
+    sides: { n: 'My own shape', d: {} },
     rect: { n: 'Rectangle', d: {}, f: (L, W) => [[0, 0], [L, 0], [L, W], [0, W]] },
     L: { n: 'L shape', d: { a: ['Notch, side to side', .45], b: ['Notch, back to front', .45] }, corner: 1, f: (L, W, a, b) => [[0, 0], [L, 0], [L, W - b], [L - a, W - b], [L - a, W], [0, W]] },
     T: { n: 'T shape', d: { a: ['Stem width', .4], b: ['Stem depth', .45] }, f: (L, W, a, b) => [[0, 0], [L, 0], [L, W - b], [(L + a) / 2, W - b], [(L + a) / 2, W], [(L - a) / 2, W], [(L - a) / 2, W - b], [0, W - b]] },
     U: { n: 'U shape', d: { a: ['Courtyard width', .4], b: ['Courtyard depth', .5] }, f: (L, W, a, b) => [[0, 0], [L, 0], [L, W], [(L + a) / 2, W], [(L + a) / 2, W - b], [(L - a) / 2, W - b], [(L - a) / 2, W], [0, W]] },
     Z: { n: 'Z shape', d: { a: ['Offset, side to side', .35], b: ['Offset, back to front', .5] }, f: (L, W, a, b) => [[0, 0], [L - a, 0], [L - a, W - b], [L, W - b], [L, W], [a, W], [a, b], [0, b]] },
-    cut: { n: 'Angled corner', d: { a: ['Cut, side to side', .3], b: ['Cut, back to front', .3] }, corner: 1, f: (L, W, a, b) => [[0, 0], [L, 0], [L, W - b], [L - a, W], [0, W]] },
-    sides: { n: 'Enter each wall', d: {} }
+    cut: { n: 'Angled corner', d: { a: ['Cut, side to side', .3], b: ['Cut, back to front', .3] }, corner: 1, f: (L, W, a, b) => [[0, 0], [L, 0], [L, W - b], [L - a, W], [0, W]] }
   };
   B.shapePts = (k, L, W, a, b, corner) => { const S = B.SHAPES[k]; a = Math.max(1, Math.min(a || 0, L - 2)); b = Math.max(1, Math.min(b || 0, W - 2)); if (k === 'Z') { a = Math.min(a, L / 2 - 1); b = Math.min(b, W - 1); } let P = S.f(L, W, a, b); if (S.corner && corner) { if (corner[1] === 'l') P = P.map(q => [L - q[0], q[1]]); if (corner[0] === 'b') P = P.map(q => [q[0], W - q[1]]); if (B.area(P) < 0) P.reverse(); } return P; };
-  B.DIRS = { r: ['Right', 0], dr: ['Down and right', 45], d: ['Down', 90], dl: ['Down and left', 135], l: ['Left', 180], ul: ['Up and left', 225], u: ['Up', 270], ur: ['Up and right', 315] };
+  B.DIRS = { r: ['Right', 0], dr: ['Down and right', 45], d: ['Down', 90], dl: ['Down and left', 135], l: ['Left', 180], ul: ['Up and left', 225], u: ['Up', 270], ur: ['Up and right', 315], a: ['Other angle', 0] };
   /* follow the walls one by one; the last wall closes the shape by itself */
-  B.sidesPts = L => { const P = [[0, 0]]; let x = 0, y = 0; for (const [d, l] of L) { const a = B.DIRS[d][1] * Math.PI / 180; x += Math.cos(a) * l; y += Math.sin(a) * l; P.push([+x.toFixed(4), +y.toFixed(4)]); } const e = P[P.length - 1]; if (Math.hypot(e[0], e[1]) < .1) P.pop(); return P; };
+  B.sidesPts = L => { const P = [[0, 0]]; let x = 0, y = 0; for (const [d, l, g] of L) { const a = (d === 'a' ? -(g || 0) : B.DIRS[d][1]) * Math.PI / 180; x += Math.cos(a) * l; y += Math.sin(a) * l; P.push([+x.toFixed(4), +y.toFixed(4)]); } const e = P[P.length - 1]; if (Math.hypot(e[0], e[1]) < .1) P.pop(); return P; };
   B.crosses = P => { const n = P.length, o = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) { if (!i && j === n - 1) continue; const a = P[i], b = P[i + 1], c = P[j], d = P[(j + 1) % n]; if (o(a, b, c) * o(a, b, d) < -1e-6 && o(c, d, a) * o(c, d, b) < -1e-6) return true; } return false; };
 
   const side = (dx, dy) => Math.abs(dx) > Math.abs(dy) * 1.01 ? dx > 0 ? 'Back' : 'Front' : Math.abs(dy) > Math.abs(dx) * 1.01 ? dy > 0 ? 'Right' : 'Left' : 'Angled';
@@ -29,7 +29,7 @@
     room: { roof: { type: 'none', pitch: 6, over: 1, dir: 'x' }, wains: 0, fin: {} }
   };
   B.TYPES = { house: { n: 'House', s: 'One or more floors', L: 44, W: 30, H: 9, f: '2x6' }, barn: { n: 'Barndominium', s: 'Open shell with tall walls', L: 60, W: 40, H: 12, f: '2x6' }, basement: { n: 'Basement', s: 'Below ground, concrete walls', L: 40, W: 28, H: 8, f: 'conc8' }, room: { n: 'Single room', s: 'Kitchen, bath, bedroom, anything', L: 14, W: 12, H: 8, f: '2x4' } };
-  B.start = (type, name, P, H, frame, x = {}) => { const k = LOOK[type], p = { id: B.uid(), name, metric: !!x.metric, type, nodes: {}, walls: {}, opens: {}, items: {}, rooms: {}, fin: {}, own: {}, roof: Object.assign({}, k.roof), wains: k.wains, updated: 0, ver: 3, levels: [{ id: 'L1', name: type === 'basement' ? 'Basement' : type === 'room' ? 'Room' : 'Main floor', below: type === 'basement' ? 1 : 0 }], lv: 'L1', store: {} }; for (const q in k.fin) p.fin['all:' + q] = Object.assign({}, k.fin[q]); B.outlineWalls(p, P, H, frame); const g = B.solve(p), bb = g.bb; p.roof.dir = bb[2] - bb[0] >= bb[3] - bb[1] ? 'x' : 'y'; for (const f of g.rooms) { f.r.ceil = type === 'barn' ? Math.min(H, 9) : Math.min(H, 9); if (type === 'basement') f.r.name = 'Basement'; if (type === 'room') f.r.name = 'Room'; } if (x.below) B.addLevel(p, 1); if (x.above) B.addLevel(p, 0); return p; };
+  B.start = (type, name, P, H, frame, x = {}) => { if (x.inside) P = B.grow(P, B.thick({ frame })); const k = LOOK[type], p = { id: B.uid(), name, metric: !!x.metric, meas: x.inside ? 'in' : 'out', type, nodes: {}, walls: {}, opens: {}, items: {}, rooms: {}, fin: {}, own: {}, roof: Object.assign({}, k.roof), wains: k.wains, updated: 0, ver: 3, levels: [{ id: 'L1', name: type === 'basement' ? 'Basement' : type === 'room' ? 'Room' : 'Main floor', below: type === 'basement' ? 1 : 0 }], lv: 'L1', store: {} }; for (const q in k.fin) p.fin['all:' + q] = Object.assign({}, k.fin[q]); B.outlineWalls(p, P, H, frame); const g = B.solve(p), bb = g.bb; p.roof.dir = bb[2] - bb[0] >= bb[3] - bb[1] ? 'x' : 'y'; for (const f of g.rooms) { f.r.ceil = type === 'barn' ? Math.min(H, 9) : Math.min(H, 9); if (type === 'basement') f.r.name = 'Basement'; if (type === 'room') f.r.name = 'Room'; } if (x.below) B.addLevel(p, 1); if (x.above) B.addLevel(p, 0); return p; };
 
   /* ---- levels: the one being edited lives on the project itself, the rest wait in p.store ---- */
   B.useLevel = (p, id) => { if (id === p.lv || !p.store[id]) return; const s = p.store[p.lv] = {}; for (const k of B.DATA) s[k] = p[k]; Object.assign(p, p.store[id]); delete p.store[id]; p.lv = id; };

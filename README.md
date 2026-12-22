@@ -1,4 +1,4 @@
-# Home designer
+# DesignHouse Studio
 
 A 3D design tool for houses, basements, barndominiums and single rooms that runs in the browser on a phone,
 iPad or computer. There is no build step: it is plain HTML, CSS and JavaScript, plus three.js in `vendor/`.

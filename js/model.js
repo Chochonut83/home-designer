@@ -128,7 +128,7 @@ const B = {};
     if (x1 < x0) { x0 = y0 = 0; x1 = y1 = 10; }
     let eave = 0; for (const w of ws) { w.ext = w.hes.some(h => h.ext); w.lone = w.hes.every(h => h.ext); if (w.ext && !w.lone) eave = Math.max(eave, w.w.h); w.vault = w.hes.some(h => h.room && h.room.r.vault); } eave = eave || 10;
     for (const w of ws) { const pr = q => (q[0] - w.x) * w.dx + (q[1] - w.y) * w.dy, span = L => { let a = 1e9, b = -1e9; for (const h of L) for (const q of [h.A, h.B]) { a = Math.min(a, pr(q)); b = Math.max(b, pr(q)); } return [a, b]; };
-      const eh = w.hes.filter(h => h.ext); w.span = w.ext && !w.lone && eh.length ? span(eh) : [1, -1].map(s => span(w.hes.filter(h => h.side === s))).reduce((a, b) => b[1] - b[0] > a[1] - a[0] ? b : a); w.len = w.span[1] - w.span[0]; }
+      const eh = w.hes.filter(h => h.ext); w.spanO = w.ext && !w.lone && eh.length ? span(eh) : [1, -1].map(s => span(w.hes.filter(h => h.side === s))).reduce((a, b) => b[1] - b[0] > a[1] - a[0] ? b : a); w.span = p.meas === 'in' && w.ext && !w.lone ? span(w.hes.filter(h => !h.ext)) : w.spanO; w.len = w.span[1] - w.span[0]; }
     /* roof */
     const lv = p.levels && B.level(p), up = !bare && p.levels && B.above(p), over = up ? B.solve(B.levelView(p, up.id), true).ext.map(f => f.poly) : [];
     const roof = B.roof(ext.map(f => f.poly), over, bare || lv && lv.below ? { type: 'none' } : p.roof, eave), roofZ = roof.z, covered = (x, y) => over.some(P => B.inside(P, x, y));
