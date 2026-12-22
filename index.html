@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Home designer</title>
+<meta name="claude:search" content="A 3D design tool for houses, basements, barndominiums and single rooms of any outline. You enter wall sizes and framing, add floors, stairs, doors, fixtures and furniture, upload your own furniture or finishes, and see every material and colour in 3D from outside, above or inside. Also a floor planner, room planner and finish board.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/app.css"></head>
+<body>
+<header>
+  <button id="proj" aria-haspopup="dialog"><b id="pname">Home designer</b><small id="pstate">Opening…</small></button>
+  <nav id="views" aria-label="View"></nav>
+  <div class="acts"><button id="undo" aria-label="Undo" title="Undo"></button><button id="redo" aria-label="Redo" title="Redo"></button><button id="render" class="go">Render</button></div>
+</header>
+<main>
+  <section id="stage">
+    <div id="v3" hidden><div id="stick" hidden aria-label="Walk: drag to move"><i></i></div></div>
+    <canvas id="plan" aria-label="Floor plan"></canvas>
+    <div id="tools" class="float" aria-label="Plan tools"></div>
+    <div id="cam" class="float" hidden></div>
+    <p id="toast" role="status" hidden></p>
+  </section>
+  <aside id="panel"><button id="grip" aria-label="Resize panel"><i></i></button><div id="tabs" role="tablist"></div><div id="body"></div></aside>
+</main>
+<dialog id="dlg"></dialog>
+<script src="vendor/three.min.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/model.js"></script>
+<script src="js/materials.js"></script>
+<script src="vendor/GLTFLoader.js"></script>
+<script src="js/fixtures.js"></script>
+<script src="js/furniture.js"></script>
+<script src="js/files.js"></script>
+<script src="js/roof.js"></script>
+<script src="js/shapes.js"></script>
+<script src="js/samples.js"></script>
+<script src="js/build3d.js"></script>
+<script src="js/view3d.js"></script>
+<script src="js/plan.js"></script>
+<script src="js/store.js"></script>
+<script src="js/app.js"></script>
+</body></html>
