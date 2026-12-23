@@ -52,3 +52,9 @@ dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);width:m
 @media(max-width:480px){.side{grid-template-columns:auto minmax(0,1fr) auto}.side button{grid-column:1/-1;grid-row:auto;justify-self:end;min-height:34px;margin:-4px 0}}
 .dim input::-webkit-inner-spin-button,.dim input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.side>.dim:nth-of-type(2) input{width:76px}
 #logo{border-radius:9px;flex:none}#app{font-weight:700;font-size:17px;white-space:nowrap;padding-right:12px;border-right:1px solid var(--line)}@media(max-width:1100px){#app{display:none}}@media(max-width:480px){.dim input{width:62px}}
+
+.meas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px;margin:8px 0}.meas .dim{grid-column:1/-1}.meas .dim input{width:86px}.and{margin:4px 0;color:var(--sub);font-size:14px}
+#tabs{overflow-x:auto;scrollbar-width:none}#tabs button{flex:1 0 auto}@media(max-width:480px){#tabs button{padding:0 5px;font-size:14px}}
+.tape{cursor:crosshair}.card{background:var(--soft);border-radius:12px;padding:4px 12px 2px;margin:0 0 14px}.card h3{margin-top:12px}.card input,.card select,.card .btns button:not(.go){background:var(--bg)}
+@media(min-width:761px){#tools{flex-wrap:wrap}}
+.btns [aria-pressed=true]{background:var(--ink);color:var(--bg)}@media(min-width:761px){#tools button{padding:0 9px}#tools select{max-width:180px}}

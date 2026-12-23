@@ -109,6 +109,9 @@ const B = {};
       const f = { W: w, u: a, v: b, dx: w.dx, dy: w.dy, side: 1 }, g = { W: w, u: b, v: a, dx: -w.dx, dy: -w.dy, side: -1 }; f.tw = g; g.tw = f; for (const h of [f, g]) { h.nx = -h.dy; h.ny = h.dx; h.o = w.t / 2; h.s0 = s0; h.s1 = s1; hes.push(h); pts[h.u].out.push(h); w.hes.push(h); } } }
     for (const q of pts) q.out.sort((a, b) => Math.atan2(a.dy, a.dx) - Math.atan2(b.dy, b.dx));
     for (const h of hes) { const o = pts[h.v].out, i = o.indexOf(h.tw); h.next = o[(i - 1 + o.length) % o.length]; }
+    /* framing in front of a foundation wall moves only the inside face */
+    { const did = new Set(); for (const h of hes) { if (did.has(h)) continue; const L = []; let q = h, s = 0; do { did.add(q); L.push(q); s += pts[q.u].x * pts[q.v].y - pts[q.v].x * pts[q.u].y; q = q.next; } while (q !== h && L.length < 5000); for (const k of L) k.inn = s / 2 > .5; }
+      for (const w of ws) w.off = { 1: w.t / 2, '-1': w.t / 2 }; for (const h of hes) if (h.W.w.fur && B.FRAMES[h.W.w.frame].solid && h.inn && !h.tw.inn) h.W.off[h.side] = h.o = B.furOff(h.W.w); }
     for (const h of hes) { const n = h.next, P = pts[h.v], c = h.dx * n.dy - h.dy * n.dx, a1 = [P.x + h.nx * h.o, P.y + h.ny * h.o], a2 = [P.x + n.nx * n.o, P.y + n.ny * n.o];
       if (Math.abs(c) < .03) { h.B = a1; n.A = a2; h.dead = h.dx * n.dx + h.dy * n.dy < 0; } else { const k = ((a2[0] - a1[0]) * n.dy - (a2[1] - a1[1]) * n.dx) / c; h.B = n.A = [a1[0] + h.dx * k, a1[1] + h.dy * k]; } }
     const faces = []; for (const h of hes) { if (h.f) continue; const f = { hes: [], poly: [], raw: [] }; let g = h, n = 0; do { g.f = f; f.hes.push(g); f.raw.push([pts[g.u].x, pts[g.u].y]); f.poly.push(g.A, g.B); g = g.next; } while (g !== h && n++ < 5000); faces.push(f); }
@@ -121,7 +124,7 @@ const B = {};
     for (const f of rooms) for (const k of left) { const r = p.rooms[k]; if (B.inside(f.raw, r.x, r.y)) { f.id = k; left.delete(k); got.add(k); break; } }
     for (const f of rooms) if (!f.id) { let b = null, bd = 6; for (const k of left) { const r = p.rooms[k], d = Math.hypot(r.x - f.c[0], r.y - f.c[1]); if (d < bd) { bd = d; b = k; } } if (b) { f.id = b; left.delete(b); } else { f.id = B.uid(); p.rooms[f.id] = { name: 'Room ' + (rooms.indexOf(f) + 1), ceil: 9, vault: false, base: 5.5, crown: 0, wain: 0 }; } }
     for (const k of left) delete p.rooms[k];
-    for (const f of rooms) { const r = p.rooms[f.id]; r.x = f.c[0]; r.y = f.c[1]; f.r = r; f.area = Math.abs(B.area(f.poly)); const xs = f.poly.map(q => q[0]), ys = f.poly.map(q => q[1]); f.bb = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; }
+    for (const f of rooms) { f.p = p; const r = p.rooms[f.id]; r.x = f.c[0]; r.y = f.c[1]; f.r = r; f.area = Math.abs(B.area(f.poly)); const xs = f.poly.map(q => q[0]), ys = f.poly.map(q => q[1]); f.bb = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; }
     const ext = []; for (const f of outs) { const q = f.raw[0], q2 = f.raw[1] || q, host = rooms.find(r => !r.hes.some(h => f.hes.includes(h.tw)) && B.inside(r.poly, (q[0] + q2[0]) / 2, (q[1] + q2[1]) / 2)); f.host = host; if (!host) { f.out = true; ext.push(f); } }
     for (const h of hes) { h.room = h.f.host || (h.f.out ? null : h.f); h.ext = !h.room; }
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const f of ext) for (const [x, y] of f.poly) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }

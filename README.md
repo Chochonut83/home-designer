@@ -36,6 +36,7 @@ free plan holds 1 GB in total.
 | `js/materials.js` | Every finish, colour and pattern |
 | `js/fixtures.js` | Cabinets, appliances, bathroom, lights, mirrors |
 | `js/furniture.js` | Furniture, stairs and decor |
+| `js/structure.js` | Steel, framing inside foundation walls, mechanical, ceilings, measuring and exact placement |
 | `js/files.js` | Your own 3D models, photos and finishes |
 | `js/build3d.js` | 3D geometry, quantities and framing |
 | `js/view3d.js` | Camera, light, touch and the high-quality render |
@@ -43,3 +44,5 @@ free plan holds 1 GB in total.
 | `js/store.js` | Saving on the device and in Firebase |
 | `js/samples.js` | The sample house |
 | `js/app.js` | Panels, buttons and undo |
+
+When you change a file in `js/` or `css/`, raise the `?v=` number in `index.html` so browsers load the new copy.
