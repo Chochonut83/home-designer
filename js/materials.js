@@ -128,9 +128,11 @@
     if (d.e) { m.emissive.set(d.e === 1 ? '#ffd9a0' : d.e); m.emissiveIntensity = 1.6; }
     if (d.lit) { m.emissive.set(f.c); m.emissiveIntensity = .3; }
     /* soft darkening where surfaces meet, from the distance to each edge */
-    m.shadowSide = 2; m.onBeforeCompile = B.litCompile;
+    m.shadowSide = 2; B.hook(m, 1);
     m.envMapIntensity = B.envI ?? 1; return mats[k] = m;
   };
   B.edgeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 edge; varying vec4 vEdge;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvEdge = edge;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vEdge;').replace('#include <map_fragment>', '#include <map_fragment>\nvec4 ed = 1. - .3 * exp(-max(vEdge, 0.) * 1.5); diffuseColor.rgb *= ed.x * ed.y * ed.z * ed.w;'); };
+  /* the walk-through's light code is only compiled while walking, so the other views stay as light as they were */
+  B.tier = 0; B.hook = (m, edge) => { const k = (edge ? 'e' : 'o') + B.tier; if (m.userData.hook === k) return; m.userData.hook = k; m.onBeforeCompile = edge ? B.tier ? B.litCompile : B.edgeCompile : B.tier ? B.lit : () => {}; m.customProgramCacheKey = () => k; m.needsUpdate = true; };
   B.litCompile = s => { B.edgeCompile(s); B.lit(s); };
 }

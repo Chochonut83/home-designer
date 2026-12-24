@@ -3,23 +3,30 @@
    those bounce off its own walls, floor and ceiling. Rooms still being designed keep a plain work light.
    Every downlight and every window gets a tile in one shadow atlas, so walls and furniture stop the light and doorways let it through. */
 {
-  const NL = 16, NEAR = .1, FAR = 90, TAN = Math.tan(75 * Math.PI / 180), PI = Math.PI, small = Math.min(screen.width, screen.height) < 600;
+  /* 2: every light casts shadows. 1: same lights, no shadows, much lighter on the device. 0: plain light, when nothing else runs */
+  B.phone = Math.min(screen.width, screen.height) < 600 || matchMedia('(pointer:coarse)').matches; const small = B.phone, get = () => { try { return JSON.parse(localStorage.getItem('barn.gfx')) || {}; } catch { return {}; } }, put = () => { try { localStorage.setItem('barn.gfx', JSON.stringify(B.gfx)); } catch {} };
+  B.gfx = Object.assign({ tier: small ? 1 : 2 }, get()); B.setTier = t => { B.gfx.tier = Math.max(0, Math.min(B.maxTier, t)); put(); };
+  if (B.gfx.busy) { B.gfx.tier = Math.max(0, B.gfx.busy - 1); delete B.gfx.busy; put(); } // the page died last time it tried
+  B.startTier = r => { B.maxTier = r.capabilities.isWebGL2 ? 2 : 0; B.gfx.tier = Math.min(B.gfx.tier, B.maxTier); };
+  B.trying = () => { B.gfx.busy = B.gfx.tier; put(); clearTimeout(B.trying.t); B.trying.t = setTimeout(calm, 5000); }; const calm = () => { clearTimeout(B.trying.t); if (B.gfx.busy) { delete B.gfx.busy; put(); } }; addEventListener('pagehide', calm); document.addEventListener('visibilitychange', () => document.hidden && calm());
+  B.demote = mode => { clearTimeout(B.trying.t); delete B.gfx.busy; if (mode === 'walk') B.gfx.tier = Math.max(0, B.gfx.tier - 1); put(); };
+  const NL = small ? 8 : 16, NEAR = .1, FAR = 90, TAN = Math.tan(75 * Math.PI / 180), PI = Math.PI;
   const vec = () => Array.from({ length: NL }, () => new THREE.Vector4()), U = B.LU = { lOn: { value: 0 }, lN: { value: 0 }, lDome: { value: 0 }, lP: { value: vec() }, lD: { value: vec() }, lC: { value: vec() }, lA: { value: null }, lR: { value: null }, lB: { value: new THREE.Vector4(0, 0, 1, 1) }, lT: { value: 512 } };
   B.OUTSIDE = new Set(['roof', 'fascia', 'siding', 'skirt', 'exttrim', 'slab', 'porchfloor', 'porchpost']);
 
   /* added to every material. lP: place, room. lD: aim, shadow tile (-1 for a bare bulb). lC: colour, softness */
   B.lit = s => {
-    Object.assign(s.uniforms, U);
+    const sh = B.tier > 1; Object.assign(s.uniforms, U); if (!sh) delete s.uniforms.lA;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float outd; varying float vOut; varying vec3 vWP;').replace('#include <project_vertex>', '#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.)).xyz; vOut = outd;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 varying float vOut; varying vec3 vWP;
-uniform float lOn, lDome, lT; uniform int lN; uniform vec4 lP[${NL}], lD[${NL}], lC[${NL}], lB; uniform highp sampler2DShadow lA; uniform highp sampler2D lR;
-float lShade(vec3 v, vec3 D, float z, float tile, float rad) {
+uniform float lOn, lDome, lT; uniform int lN; uniform vec4 lP[${NL}], lD[${NL}], lC[${NL}], lB; ${sh ? 'uniform highp sampler2DShadow lA;' : ''} uniform highp sampler2D lR;
+${sh ? `float lShade(vec3 v, vec3 D, float z, float tile, float rad) {
   vec3 R = abs(D.y) > .9 ? vec3(1., 0., 0.) : normalize(vec3(-D.z, 0., D.x)), Q = cross(R, D);
   vec2 q = vec2(dot(v, R), dot(v, Q)) / (z * ${TAN.toFixed(5)}) * .5 + .5; float m = (rad + 1.) / lT, zz = z * .996 - .05;
   if (q.x < 0. || q.x > 1. || q.y < 0. || q.y > 1. || zz < ${NEAR.toFixed(2)}) return 1.;
   q = clamp(q, m, 1. - m); vec2 o = vec2(mod(tile, 4.), floor(tile / 4.)); float d = ${(FAR / (FAR - NEAR)).toFixed(6)} - ${(FAR * NEAR / (FAR - NEAR)).toFixed(6)} / zz, k = rad / lT;
-  float a = 0.; a += texture(lA, vec3((q + o + vec2(k, k * .4)) / 4., d)); a += texture(lA, vec3((q + o + vec2(-k * .4, k)) / 4., d)); a += texture(lA, vec3((q + o - vec2(k, k * .4)) / 4., d)); a += texture(lA, vec3((q + o - vec2(-k * .4, k)) / 4., d)); return a * .25; }`)
+  ${small ? 'return texture(lA, vec3((q + o) / 4., d));' : `float a = 0.; a += texture(lA, vec3((q + o + vec2(k, k * .4)) / 4., d)); a += texture(lA, vec3((q + o + vec2(-k * .4, k)) / 4., d)); a += texture(lA, vec3((q + o - vec2(k, k * .4)) / 4., d)); a += texture(lA, vec3((q + o - vec2(-k * .4, k)) / 4., d)); return a * .25;`} }` : ''}`)
       .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
 if (lOn > .5 && vOut < .5) {
   vec3 wn = inverseTransformDirection(nonPerturbedNormal, viewMatrix); vec4 rm = texture2D(lR, (vWP.xz + wn.xz * .4 - lB.xy) * lB.zw);
@@ -33,7 +40,7 @@ if (lOn > .5 && vOut < .5) {
     for (int i = 0; i < lN; i++) {
       vec3 v = wp - lP[i].xyz; float d2 = dot(v, v), dl = sqrt(d2), I = 1.; vec3 L = -v / max(dl, 1e-3); if (dot(L, wn) <= 0.) continue;
       if (lD[i].w < 0.) { if (abs(rid - lP[i].w) > .5) continue; }
-      else { float z = dot(v, lD[i].xyz), c = z / max(dl, 1e-3); if (c < .27) continue; I = c * smoothstep(.27, .5, c) * lShade(v + wn * min(.7, .04 + z * ${(TAN * 2).toFixed(4)} / lT * (lD[i].y < -.9 ? 2. : 4.) * sqrt(max(0., 1. - dot(L, wn) * dot(L, wn)))), lD[i].xyz, z, lD[i].w, lD[i].y < -.9 ? 1. : 3.); if (I <= 0.) continue; }
+      if (lD[i].w < -1.5 || lD[i].w >= 0.) { float z = dot(v, lD[i].xyz), c = z / max(dl, 1e-3); if (c < .27) continue; I = c * smoothstep(.27, .5, c); ${sh ? `if (lD[i].w >= 0.) I *= lShade(v + wn * min(.7, .04 + z * ${(TAN * 2).toFixed(4)} / lT * (lD[i].y < -.9 ? 2. : 4.) * sqrt(max(0., 1. - dot(L, wn) * dot(L, wn)))), lD[i].xyz, z, lD[i].w, lD[i].y < -.9 ? 1. : 3.);` : ''} if (I <= 0.) continue; }
       directLight.direction = normalize((viewMatrix * vec4(L, 0.)).xyz); directLight.color = lC[i].rgb * I / (d2 + lC[i].w); directLight.visible = true;
       RE_Direct(directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
     }
@@ -82,11 +89,11 @@ if (lOn > .5 && vOut < .5) {
   };
 
   B.Lights = class {
-    constructor(r) {
-      this.r = r; const T = small ? 512 : 768; this.T = T; const d = new THREE.DepthTexture(T * 4, T * 4); d.type = THREE.UnsignedIntType; d.compareFunction = 515; d.magFilter = d.minFilter = 1006;
-      this.rt = new THREE.WebGLRenderTarget(T * 4, T * 4, { format: THREE.RedFormat, depthTexture: d, minFilter: 1003, magFilter: 1003 }); this.max = small ? 12 : NL; U.lT.value = T; U.lA.value = d;
-      this.cam = new THREE.PerspectiveCamera(150, 1, NEAR, FAR); this.mat = new THREE.MeshBasicMaterial({ side: 2, colorWrite: false }); r.setRenderTarget(this.rt); r.clear(); r.setRenderTarget(null);
-      this.tex(8, 8); }
+    constructor(r, tier) {
+      this.r = r; this.tier = tier; this.max = NL; this.tex(8, 8); if (tier < 2) return; const T = small ? 384 : 768; this.T = T; const d = new THREE.DepthTexture(T * 4, T * 4); d.type = THREE.UnsignedIntType; d.compareFunction = 515; d.magFilter = d.minFilter = 1006;
+      this.rt = new THREE.WebGLRenderTarget(T * 4, T * 4, { format: THREE.RedFormat, depthTexture: d, minFilter: 1003, magFilter: 1003 }); U.lT.value = T; U.lA.value = d;
+      this.cam = new THREE.PerspectiveCamera(150, 1, NEAR, FAR); this.mat = new THREE.MeshBasicMaterial({ side: 2, colorWrite: false }); r.setRenderTarget(this.rt); r.clear(); r.setRenderTarget(null); }
+    dispose() { this.rt?.depthTexture.dispose(); this.rt?.dispose(); U.lA.value = null; }
     tex(w, h) { U.lR.value?.dispose(); const t = new THREE.DataTexture(new Float32Array(w * h * 4), w, h, THREE.RGBAFormat, THREE.FloatType); t.minFilter = t.magFilter = 1003; t.needsUpdate = true; return U.lR.value = t; }
     /* a small plan of the floor that tells each spot which room it belongs to */
     map(g) {
@@ -103,10 +110,10 @@ if (lOn > .5 && vOut < .5) {
     /* the lights that matter from where the person stands; returns the exposure the eye settles on */
     pick(v) {
       if (!this.o) return 1.18; const { L, R } = this.o, w = v.w, g = this.g, here = g.rooms.find(f => B.inside(f.poly, w.x, w.y)), H = here && R[here.id], near = Object.values(R).filter(r => r !== H).map(r => [r, Math.min(...r.f.poly.map((a, i) => { const b = r.f.poly[(i + 1) % r.f.poly.length]; return B.segD(w.x, w.y, ...a, ...b).d; }))]).sort((a, b) => a[1] - b[1]).map(q => q[0]), of = r => L.filter(l => l.r === r); if (here) v.here = here.id;
-      const key = [here?.id, ...near.slice(0, 5).map(r => r.f.id)].join(); if (key !== this.key) { this.key = key; const rest = near.some(r => of(r).length); let S = H ? this.merge(of(H), rest ? this.max - 5 : this.max) : []; for (const r of near) { const left = this.max - S.length; if (left < 1) break; S.push(...this.merge(of(r), Math.min(left, H ? 3 : 6))); } this.S = S; this.load(v, S); }
+      const key = [here?.id, ...near.slice(0, 5).map(r => r.f.id)].join(); if (key !== this.key) { this.key = key; const rest = near.some(r => of(r).length); let S = H ? this.merge(of(H), rest ? this.max - Math.ceil(this.max * .3) : this.max) : []; for (const r of near) { const left = this.max - S.length; if (left < 1) break; S.push(...this.merge(of(r), Math.min(left, H ? 3 : 6))); } this.S = S; this.load(v, S); }
       if (!H || !H.done) return v.time === 'evening' ? 1.1 : 1.18; return Math.max(.8, Math.min(2.8, 1.3 * Math.pow(1.05 / Math.max(.02, H.lum), .55))); }
     load(v, S, j) {
-      let t = 0; U.lN.value = S.length; S.forEach((l, i) => { const o = j ? j(l) : [0, 0, 0]; U.lP.value[i].set(l.x + o[0], l.z + o[1], l.y + o[2], l.r.n); U.lC.value[i].set(...l.c, l.soft); U.lD.value[i].set(...(l.d || DN0), l.d ? t++ : -1); });
+      let t = 0; U.lN.value = S.length; S.forEach((l, i) => { const o = j ? j(l) : [0, 0, 0]; U.lP.value[i].set(l.x + o[0], l.z + o[1], l.y + o[2], l.r.n); U.lC.value[i].set(...l.c, l.soft); U.lD.value[i].set(...(l.d || DN0), l.d ? this.rt ? t++ : -2 : -1); }); if (!this.rt) { v.dirty = true; return; }
       /* draw the depth tiles */
       const r = this.r, s = v.s, cam = this.cam, hid = [], hide = m => { if (m && m.visible) { m.visible = false; hid.push(m); } }, cur = r.getRenderTarget(), ac = r.autoClear; hide(v.sky); hide(v.grass); hide(v.pad); for (const m of v.hi || []) hide(m); for (const m of v.house.children) if (!m.castShadow) hide(m); const E = s.environment; s.environment = null; s.overrideMaterial = this.mat; r.autoClear = false; const T = this.T, rt = this.rt;
       rt.scissorTest = true; for (let i = 0; i < S.length; i++) { const k = U.lD.value[i].w; if (k < 0) continue; const P = U.lP.value[i], D = U.lD.value[i], x = k % 4 * T, y = Math.floor(k / 4) * T; rt.viewport.set(x, y, T, T); rt.scissor.set(x, y, T, T); cam.position.set(P.x, P.y, P.z); cam.up.set(0, D.y < -.9 ? 0 : 1, D.y < -.9 ? -1 : 0); cam.lookAt(P.x + D.x, P.y + D.y, P.z + D.z); cam.updateMatrixWorld(); r.setRenderTarget(rt); r.clear(); r.render(s, cam); }
