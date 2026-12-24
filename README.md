@@ -38,6 +38,7 @@ free plan holds 1 GB in total.
 | `js/furniture.js` | Furniture and decor |
 | `js/structure.js` | Steel, framing inside foundation walls, mechanical, ceilings, measuring and exact placement |
 | `js/stairs.js` | Straight, L and U-shaped stairs: 3D shape, plan symbol, openings and railings |
+| `js/extras.js` | Home gym, storage and corner shelves, art and decor |
 | `js/files.js` | Your own 3D models, photos and finishes |
 | `js/build3d.js` | 3D geometry, quantities and framing |
 | `js/lights.js` | Walk-through lighting: ceiling fixtures, window daylight, bounce and shadows |
