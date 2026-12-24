@@ -128,7 +128,9 @@
     if (d.e) { m.emissive.set(d.e === 1 ? '#ffd9a0' : d.e); m.emissiveIntensity = 1.6; }
     if (d.lit) { m.emissive.set(f.c); m.emissiveIntensity = .3; }
     /* soft darkening where surfaces meet, from the distance to each edge */
-    m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 edge; varying vec4 vEdge;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvEdge = edge;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vEdge;').replace('#include <map_fragment>', '#include <map_fragment>\nvec4 ed = 1. - .3 * exp(-max(vEdge, 0.) * 1.5); diffuseColor.rgb *= ed.x * ed.y * ed.z * ed.w;'); };
+    m.shadowSide = 2; m.onBeforeCompile = B.litCompile;
     m.envMapIntensity = B.envI ?? 1; return mats[k] = m;
   };
+  B.edgeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 edge; varying vec4 vEdge;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvEdge = edge;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vEdge;').replace('#include <map_fragment>', '#include <map_fragment>\nvec4 ed = 1. - .3 * exp(-max(vEdge, 0.) * 1.5); diffuseColor.rgb *= ed.x * ed.y * ed.z * ed.w;'); };
+  B.litCompile = s => { B.edgeCompile(s); B.lit(s); };
 }

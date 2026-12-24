@@ -35,10 +35,12 @@ free plan holds 1 GB in total.
 | `js/roof.js` | Roofs for any outline |
 | `js/materials.js` | Every finish, colour and pattern |
 | `js/fixtures.js` | Cabinets, appliances, bathroom, lights, mirrors |
-| `js/furniture.js` | Furniture, stairs and decor |
+| `js/furniture.js` | Furniture and decor |
 | `js/structure.js` | Steel, framing inside foundation walls, mechanical, ceilings, measuring and exact placement |
+| `js/stairs.js` | Straight, L and U-shaped stairs: 3D shape, plan symbol, openings and railings |
 | `js/files.js` | Your own 3D models, photos and finishes |
 | `js/build3d.js` | 3D geometry, quantities and framing |
+| `js/lights.js` | Walk-through lighting: ceiling fixtures, window daylight, bounce and shadows |
 | `js/view3d.js` | Camera, light, touch and the high-quality render |
 | `js/plan.js` | The floor plan editor |
 | `js/store.js` | Saving on the device and in Firebase |
