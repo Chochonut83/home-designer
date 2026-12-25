@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="DesignHouse">
 <link rel="icon" type="image/png" sizes="64x64" href="icons/icon-64.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=16"></head>
+<link rel="stylesheet" href="css/app.css?v=17"></head>
 <body>
 <header>
   <img id="logo" src="icons/icon-192.png" alt="" width="40" height="40"><span id="app">DesignHouse Studio</span>
@@ -18,29 +18,32 @@
     <canvas id="plan" aria-label="Floor plan"></canvas>
     <div id="tools" class="float" aria-label="Plan tools"></div>
     <div id="cam" class="float" hidden></div>
+    <div id="quick" class="float" hidden aria-label="Selected piece"></div>
+    <button id="chk" hidden></button>
     <p id="toast" role="status" hidden></p>
   </section>
   <aside id="panel"><button id="grip" aria-label="Resize panel"><i></i></button><div id="tabs" role="tablist"></div><div id="body"></div></aside>
 </main>
 <dialog id="dlg"></dialog>
 <script src="vendor/three.min.js"></script>
-<script src="js/firebase-config.js?v=16"></script>
-<script src="js/model.js?v=16"></script>
-<script src="js/materials.js?v=16"></script>
+<script src="js/firebase-config.js?v=17"></script>
+<script src="js/model.js?v=17"></script>
+<script src="js/materials.js?v=17"></script>
 <script src="vendor/GLTFLoader.js"></script>
-<script src="js/fixtures.js?v=16"></script>
-<script src="js/furniture.js?v=16"></script>
-<script src="js/structure.js?v=16"></script>
-<script src="js/stairs.js?v=16"></script>
-<script src="js/extras.js?v=16"></script>
-<script src="js/files.js?v=16"></script>
-<script src="js/roof.js?v=16"></script>
-<script src="js/shapes.js?v=16"></script>
-<script src="js/samples.js?v=16"></script>
-<script src="js/build3d.js?v=16"></script>
-<script src="js/lights.js?v=16"></script>
-<script src="js/view3d.js?v=16"></script>
-<script src="js/plan.js?v=16"></script>
-<script src="js/store.js?v=16"></script>
-<script src="js/app.js?v=16"></script>
+<script src="js/fixtures.js?v=17"></script>
+<script src="js/furniture.js?v=17"></script>
+<script src="js/structure.js?v=17"></script>
+<script src="js/stairs.js?v=17"></script>
+<script src="js/extras.js?v=17"></script>
+<script src="js/files.js?v=17"></script>
+<script src="js/roof.js?v=17"></script>
+<script src="js/shapes.js?v=17"></script>
+<script src="js/samples.js?v=17"></script>
+<script src="js/build3d.js?v=17"></script>
+<script src="js/lights.js?v=17"></script>
+<script src="js/view3d.js?v=17"></script>
+<script src="js/plan.js?v=17"></script>
+<script src="js/smart.js?v=17"></script>
+<script src="js/store.js?v=17"></script>
+<script src="js/app.js?v=17"></script>
 </body></html>

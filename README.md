@@ -44,6 +44,7 @@ free plan holds 1 GB in total.
 | `js/lights.js` | Walk-through lighting: ceiling fixtures, window daylight, bounce and shadows |
 | `js/view3d.js` | Camera, light, touch and the high-quality render |
 | `js/plan.js` | The floor plan editor |
+| `js/smart.js` | Pieces that move together, layout checks, furniture search, walking on stairs, plan pictures and PDF |
 | `js/store.js` | Saving on the device and in Firebase |
 | `js/samples.js` | The sample house |
 | `js/app.js` | Panels, buttons and undo |
