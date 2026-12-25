@@ -58,3 +58,5 @@ dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);width:m
 .tape{cursor:crosshair}.card{background:var(--soft);border-radius:12px;padding:4px 12px 2px;margin:0 0 14px}.card h3{margin-top:12px}.card input,.card select,.card .btns button:not(.go){background:var(--bg)}
 @media(min-width:761px){#tools{flex-wrap:wrap}}
 .btns [aria-pressed=true]{background:var(--ink);color:var(--bg)}@media(min-width:761px){#tools button{padding:0 9px}#tools select{max-width:180px}}
+
+.pair{display:flex;gap:2px}.list .pair button{width:auto;display:block;border:0;padding:7px 8px;min-height:44px}.fam{border-left:3px solid var(--ink);padding-left:10px;margin:10px 0}
