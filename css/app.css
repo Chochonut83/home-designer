@@ -60,3 +60,4 @@ dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);width:m
 .btns [aria-pressed=true]{background:var(--ink);color:var(--bg)}@media(min-width:761px){#tools button{padding:0 9px}#tools select{max-width:180px}}
 
 .pair{display:flex;gap:2px}.list .pair button{width:auto;display:block;border:0;padding:7px 8px;min-height:44px}.fam{border-left:3px solid var(--ink);padding-left:10px;margin:10px 0}
+.btns.three{grid-template-columns:repeat(3,minmax(0,1fr))}
