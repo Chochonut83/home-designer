@@ -70,3 +70,6 @@ dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);width:m
 .price{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:14px;color:var(--sub)}.price input{width:84px;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:var(--bg);color:var(--ink);font-size:16px}.price b{margin-left:auto;color:var(--ink);font-variant-numeric:tabular-nums}
 .two2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px;margin-top:8px}.two2 select{width:100%;font-weight:600}.cmpic{background:#fff;border:1px solid var(--line);border-radius:10px;margin-top:8px;overflow:hidden;min-height:60px}.cmpic p{color:#555c58;padding:14px;margin:0}.cmpic canvas,.pdpic{width:100%;height:auto;display:block}.pdpic{background:#fff;border:1px solid var(--line);border-radius:8px;margin:12px 0}
 .cmp td,.cmp th{text-align:left!important;width:33%;overflow-wrap:anywhere}.cmp .dif td{font-weight:600}.cmp td:first-child{font-weight:400!important;color:var(--sub)}
+
+.looks{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.looks i{height:124px;background-size:cover}.looks b,.looks small{display:block}.looks small{color:var(--sub);font-size:13px;margin-top:2px}
+.mats{align-items:start}
