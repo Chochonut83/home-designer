@@ -43,6 +43,7 @@ free plan holds 1 GB in total.
 | `js/files.js` | Your own 3D models, photos and finishes |
 | `js/build3d.js` | 3D geometry, quantities and framing |
 | `js/lights.js` | Walk-through lighting: ceiling fixtures, window daylight, bounce and shadows |
+| `js/switches.js` | Light switches, dimmers, lamp colours and which light belongs to which circuit |
 | `js/view3d.js` | Camera, light, touch and the high-quality render |
 | `js/plan.js` | The floor plan editor |
 | `js/smart.js` | Pieces that move together, layout checks, furniture search, walking on stairs, plan pictures and PDF |
