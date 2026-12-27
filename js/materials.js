@@ -134,6 +134,6 @@
   };
   B.edgeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 edge; varying vec4 vEdge;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvEdge = edge;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vEdge;').replace('#include <map_fragment>', '#include <map_fragment>\nvec4 ed = 1. - .3 * exp(-max(vEdge, 0.) * 1.5); diffuseColor.rgb *= ed.x * ed.y * ed.z * ed.w;'); };
   /* the walk-through's light code is only compiled while walking, so the other views stay as light as they were */
-  B.tier = 0; B.hook = (m, edge) => { const k = (edge ? 'e' : 'o') + B.tier; if (m.userData.hook === k) return; m.userData.hook = k; m.onBeforeCompile = edge ? B.tier ? B.litCompile : B.edgeCompile : B.tier ? B.lit : () => {}; m.customProgramCacheKey = () => k; m.needsUpdate = true; };
+  B.tier = 0; B.hook = (m, edge) => { const k = (edge ? 'e' : 'o') + B.tier; if (m.userData.hook === k) return; m.userData.hook = k; /* the plain versions carry the light settings too: three.js keeps the newest set when it goes back to a shader it already built */ m.onBeforeCompile = edge ? B.tier ? B.litCompile : s => { Object.assign(s.uniforms, B.LU); B.edgeCompile(s); } : B.tier ? B.lit : s => { Object.assign(s.uniforms, B.LU); }; m.customProgramCacheKey = () => k; m.needsUpdate = true; };
   B.litCompile = s => { B.edgeCompile(s); B.lit(s); };
 }

@@ -16,7 +16,7 @@
 
   /* added to every material. lP: place, room. lD: aim, shadow tile (-1 for a bare bulb). lC: colour, softness */
   B.lit = s => {
-    const sh = B.tier > 1; Object.assign(s.uniforms, U); if (!sh) delete s.uniforms.lA;
+    const sh = B.tier > 1; Object.assign(s.uniforms, U);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float outd; varying float vOut; varying vec3 vWP;').replace('#include <project_vertex>', '#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.)).xyz; vOut = outd;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 varying float vOut; varying vec3 vWP;
@@ -94,6 +94,12 @@ if (lOn > .5 && vOut < .5) {
     for (const r of Q) r.lum = lum(r.E) + lum(r.F) / r.S; return { L, R };
   };
 
+  /* the exposure the eye settles on. With its lights off a dark room stays dark */
+  B.eye = (H, time) => { if (!H || !H.done) return time === 'evening' ? 1.1 : 1.18; const e = Math.max(.8, Math.min(2.8, 1.3 * Math.pow(1.05 / Math.max(.02, H.lum), .55))); return H.on ? e : Math.min(e, 1.4); };
+
+  /* the simplest lighting, for devices short on graphics memory: the same lights and switches for the room the person is in, without the per-room shader */
+  B.plainLight = v => { const o = B.lightList(v.p, v.b.g, { time: v.time, sunC: v.sun.color, sunI: v.sunI, sunD: v.sunD, lampK: v.lampK }), r = o.R[v.here]; if (!r) return null; const L = B.Lights.prototype.merge(o.L.filter(l => l.r === r && !l.win), v.lamps.length); let win = [0, 0, 0]; for (const l of o.L) if (l.r === r && l.win) win = add(win, l.c, PI); return { r, L, amb: r.done ? add(r.E, win, 1 / r.S) : null, day: (v.p.day ?? 100) / 100 }; };
+
   B.Lights = class {
     constructor(r, tier) {
       this.r = r; this.tier = tier; this.max = NL; this.tex(8, 8); if (tier < 2) return; const T = small ? 384 : 768; this.T = T; const d = new THREE.DepthTexture(T * 4, T * 4); d.type = THREE.UnsignedIntType; d.compareFunction = 515; d.magFilter = d.minFilter = 1006;
@@ -115,9 +121,9 @@ if (lOn > .5 && vOut < .5) {
     merge(L, n) { L = L.slice(); while (L.length > n) { let b = null, bd = 1e9; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i], c = L[j]; if (!a.d !== !c.d || a.d && a.d[0] * c.d[0] + a.d[1] * c.d[1] + a.d[2] * c.d[2] < .9) continue; const d = Math.hypot(a.x - c.x, a.y - c.y, (a.z - c.z) * 3) + (a.F + c.F) * .004; if (d < bd) { bd = d; b = [i, j]; } } if (!b) { L.sort((a, c) => c.F - a.F).pop(); continue; } const a = L[b[0]], c = L[b[1]], F = a.F + c.F, k = c.F / (F || 1), mix = q => a[q] + (c[q] - a[q]) * k; L.splice(b[1], 1); const mx = mix('x'), my = mix('y'), ok = B.inside(a.r.f.poly, mx, my); /* never slide a light into a wall */ L[b[0]] = Object.assign({}, a, { F, c: a.c.map((v, i) => v + c.c[i]), x: ok ? mx : a.x, y: ok ? my : a.y, z: a.d && a.d[1] < 0 ? Math.min(a.z, c.z) : mix('z'), soft: Math.max(a.soft, c.soft) }); } return L; }
     /* the lights that matter from where the person stands; returns the exposure the eye settles on */
     pick(v) {
-      if (!this.o) return 1.18; const { L, R } = this.o, w = v.w, g = this.g, here = g.rooms.find(f => B.inside(f.poly, w.x, w.y)), H = here && R[here.id], near = Object.values(R).filter(r => r !== H).map(r => [r, Math.min(...r.f.poly.map((a, i) => { const b = r.f.poly[(i + 1) % r.f.poly.length]; return B.segD(w.x, w.y, ...a, ...b).d; }))]).sort((a, b) => a[1] - b[1]).map(q => q[0]), of = r => L.filter(l => l.r === r); if (here && v.here !== here.id) { v.here = here.id; v.onHere?.(); }
+      if (!this.o) return 1.18; const { L, R } = this.o, w = v.w, g = this.g, here = g.rooms.find(f => f.id === v.here), H = here && R[here.id], near = Object.values(R).filter(r => r !== H).map(r => [r, Math.min(...r.f.poly.map((a, i) => { const b = r.f.poly[(i + 1) % r.f.poly.length]; return B.segD(w.x, w.y, ...a, ...b).d; }))]).sort((a, b) => a[1] - b[1]).map(q => q[0]), of = r => L.filter(l => l.r === r); 
       const key = [here?.id, ...near.slice(0, 5).map(r => r.f.id)].join(); if (key !== this.key) { this.key = key; const rest = near.some(r => of(r).length); let S = H ? this.merge(of(H), rest ? this.max - Math.ceil(this.max * .3) : this.max) : []; for (const r of near) { const left = this.max - S.length; if (left < 1) break; S.push(...this.merge(of(r), Math.min(left, H ? 3 : 6))); } this.S = S; this.load(v, S); }
-      if (!H || !H.done) return v.time === 'evening' ? 1.1 : 1.18; const e = Math.max(.8, Math.min(2.8, 1.3 * Math.pow(1.05 / Math.max(.02, H.lum), .55))); return H.on ? e : Math.min(e, 1.4); /* with its lights off a dark room stays dark */ }
+      return B.eye(H, v.time); }
     load(v, S, j) {
       let t = 0; U.lN.value = S.length; S.forEach((l, i) => { const o = j ? j(l) : [0, 0, 0]; U.lP.value[i].set(l.x + o[0], l.z + o[1], l.y + o[2], l.r.n); U.lC.value[i].set(...l.c, l.soft); U.lD.value[i].set(...(l.d || DN0), l.d ? this.rt ? t++ : -2 : -1); }); if (!this.rt) { v.dirty = true; return; }
       /* draw the depth tiles */
