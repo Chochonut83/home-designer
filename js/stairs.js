@@ -2,7 +2,7 @@
    In a piece's own frame s runs left to right (0 to w) and n runs from the top edge (-d/2) to the bottom step (+d/2). */
 {
   const D = B.ITEMS.stairs, NOSE = .08, GO = .84; // GO: tread depth used for a new staircase, about 10 in
-  D.opt = Object.assign({ form: ['Shape', { straight: 'Straight', L: 'L-shaped, one landing', U: 'U-shaped, turns back' }], turn: ['Turns to the', { right: 'Right going up', left: 'Left going up' }] }, D.opt, { guard: ['Railing around the opening above', { no: 'No', yes: 'Yes' }] });
+  D.opt = Object.assign({ form: ['Shape', { straight: 'Straight', L: 'L-shaped, one landing', U: 'U-shaped, turns back' }], turn: ['Turns to the', { right: 'Right going up', left: 'Left going up' }] }, D.opt, { under: ['Space underneath', { open: 'Open', closed: 'Closed in' }], guard: ['Railing around the opening above', { no: 'No', yes: 'Yes' }] });
 
   B.stairN = i => i.steps || Math.max(3, Math.round(i.h / .63));
   B.stairRun = i => {
@@ -43,20 +43,20 @@
 
   /* ---------- 3D ---------- */
   B.stairs3d = (it, c) => {
-    const { S, at, hexa, count, cut } = c, { rod, O } = c.kit, R = B.stairRun(it), { r, N } = R, dn = O('dir') === 'down', y0 = dn ? -it.h : 0, lim = c.doll ? cut : 1e9, open = O('style') === 'open', rail = O('rail'), W = it.w;
+    const { S, at, hexa, count, cut } = c, { rod, O } = c.kit, R = B.stairRun(it), { r, N } = R, dn = O('dir') === 'down', y0 = dn ? -it.h : 0, lim = c.doll ? cut : 1e9, open = O('style') === 'open', shut = O('under') === 'closed' && !open && !dn, rail = O('rail'), W = it.w;
     const loc = f => (u, z, v) => [f.o[0] + f.x[0] * u + f.dir[0] * v, z, f.o[1] + f.x[1] * u + f.dir[1] * v], mk = f => { const l = loc(f); return (...a) => at(...l(...a)); }, bx = (part, q, u0, u1, z0, z1, v0, v1, o) => { if (z1 - z0 > .001) hexa(S(part), [q(u0, z0, v0), q(u1, z0, v0), q(u1, z0, v1), q(u0, z0, v1), q(u0, z1, v0), q(u1, z1, v0), q(u1, z1, v1), q(u0, z1, v1)], o); };
     const H = 2.9, post = (a, z, z1) => { const e = .1; hexa(S('rail'), [z, z1].flatMap(y => [[-e, -e], [e, -e], [e, e], [-e, e]].map(([p, q]) => at(a[0] + p, y, a[1] + q)))); };
     const guard = (a, b, z) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / .4)); if (z > lim) return; rod('rail', [a[0], z + H, a[1]], [b[0], z + H, b[1]], .07); if (c.doll) return; for (let i = 0; i <= n; i++) { const t = i / n, s = a[0] + (b[0] - a[0]) * t, q = a[1] + (b[1] - a[1]) * t; rod('rail', [s, z, q], [s, z + H, q], .03); } };
     for (const f of R.fl) { const q = mk(f), g = loc(f), z0 = y0 + f.z0, k = Math.min(f.k, Math.floor((lim - z0) / r + 1e-6)); if (k < 1) continue; const L = k * f.t, zt = z0 + k * r, w = f.W;
       for (let i = 0; i < k; i++) { const y = z0 + r * (i + 1), v = f.t * i; bx('tread', q, .08, w - .08, y - .1, y, v - NOSE, v + f.t + .02, i * 2.3); if (!open) bx('stringer', q, .1, w - .1, y - r, y - .1, v, v + .05); }
       const lo = Math.max(y0, z0 - .8), top = zt + .1, tb = Math.max(lo, zt - .9), str = u => hexa(S('stringer'), [q(u, lo, 0), q(u + .12, lo, 0), q(u + .12, tb, L), q(u, tb, L), q(u, z0 + r + .1, 0), q(u + .12, z0 + r + .1, 0), q(u + .12, top, L), q(u, top, L)]); str(0); str(w - .12);
-      if (!open && !dn && !f.over) hexa(S('stringer'), [q(.02, y0, 0), q(w - .02, y0, 0), q(w - .02, y0, L), q(.02, y0, L), q(.02, z0 + r * .8, .06), q(w - .02, z0 + r * .8, .06), q(w - .02, zt - .2, L), q(.02, zt - .2, L)]);
+      if (shut && !f.over) hexa(S('stringer'), [q(.02, y0, 0), q(w - .02, y0, 0), q(w - .02, y0, L), q(.02, y0, L), q(.02, z0 + r * .8, .06), q(w - .02, z0 + r * .8, .06), q(w - .02, zt - .2, L), q(.02, zt - .2, L)]);
       const side = u => { if (c.doll) return rod('rail', g(u, z0 + r + 1, 0), g(u, Math.min(lim, zt + 1), L), .06); rod('rail', g(u, z0 + r + H, f.t / 2), g(u, zt + H, L), .07); const e = [f.o[0] + f.x[0] * u, f.o[1] + f.x[1] * u]; post(e, z0, z0 + 3.5); for (let i = 0; i < k; i++) for (const b of [.25, .75]) rod('rail', g(u, z0 + r * (i + 1), f.t * (i + b)), g(u, z0 + r * (i + 1) + H + r * (b - .5), f.t * (i + b)), .03); };
       if (rail === 'both' || rail === 'left') side(.1); if (rail === 'both' || rail === 'right') side(w - .1); count(S('tread'), w * f.t * f.k); }
     /* the last riser, up to the floor above */
     if (R.form === 'custom' && !open && it.st.parts[it.st.parts.length - 1].k === 'run') { const f = R.fl[R.fl.length - 1], y = y0 + f.z0 + f.k * r; if (y + r <= lim + .01) bx('stringer', mk(f), .1, f.W - .1, y, y + r - .02, f.len, f.len + .05); }
     const left = O('turn') === 'left', e = it.d / 2;
-    for (const a of R.pads) { const z = y0 + a.z; if (z > lim) continue; const q = (u, y, v) => at(u, y, v), m = .08; bx('tread', q, a.s0 + m, a.s1 - m, z - .1, z, a.n0 + m, a.n1 + NOSE, 1); bx('stringer', q, a.s0, a.s1, open || dn || a.over ? z - .85 : y0, z - .1, a.n0, a.n1); if (open && !dn && !a.over) for (const s of [a.s0, a.s1 - .3]) for (const n of [a.n0, a.n1 - .3]) bx('stringer', q, s, s + .3, y0, z - .85, n, n + .3); count(S('tread'), (a.s1 - a.s0) * (a.n1 - a.n0));
+    for (const a of R.pads) { const z = y0 + a.z; if (z > lim) continue; const q = (u, y, v) => at(u, y, v), m = .08; bx('tread', q, a.s0 + m, a.s1 - m, z - .1, z, a.n0 + m, a.n1 + NOSE, 1); bx('stringer', q, a.s0, a.s1, !shut || a.over ? z - .85 : y0, z - .1, a.n0, a.n1); if (!shut && !dn && !a.over) for (const s of [a.s0, a.s1 - .3]) for (const n of [a.n0, a.n1 - .3]) bx('stringer', q, s, s + .3, y0, z - .85, n, n + .3); count(S('tread'), (a.s1 - a.s0) * (a.n1 - a.n0));
       if (a.land) { for (const [p, o] of B.padRails(a, rail)) { guard(p, o, z); if (!c.doll) { post(p, z, z + 3.1); post(o, z, z + 3.1); } } continue; }
       const out = left ? 'right' : 'left'; if (rail === 'both' || rail === out) { const far = left ? a.s1 - .1 : a.s0 + .1, near = left ? a.s0 + .1 : a.s1 - .1, b = a.n0 + .1; guard([far, a.n1], [far, b], z); guard([far, b], [near, b], z); if (R.form === 'U') guard([near, b], [near, a.n1], z); if (!c.doll) post([far, b], z, z + 3.1); } }
   };
